@@ -22,7 +22,6 @@
             position: relative;
         }
 
-        /* 允許原生選取文字 */
         .selectable-text {
             user-select: text !important;
             -webkit-user-select: text !important;
@@ -104,7 +103,6 @@
             max-width: 600px;
         }
 
-        /* 調整後的驗證按鈕樣式：放在文章下方中央 */
         #verify-container {
             position: absolute;
             bottom: 20px;
@@ -138,7 +136,6 @@
 
     <div id="mc-popover"></div>
 
-    <!-- 頂部導覽 -->
     <div class="flex justify-between items-center bg-white border-b-4 border-amber-600 p-4 rounded-xl shadow-md">
         <div class="flex items-center gap-3">
             <span class="text-2xl">🔍</span>
@@ -150,23 +147,17 @@
         </div>
     </div>
 
-    <!-- 主內容區 -->
     <div class="flex-1 flex flex-col md:flex-row gap-4 overflow-hidden">
         
-        <!-- 左側：文章區域（帶有下方中央按鈕） -->
         <div class="flex-[2.2] relative flex flex-col overflow-hidden">
             <div id="scroll-area" class="paper-sheet flex-1 rounded-2xl p-6 md:p-8 overflow-y-auto border-b-4 border-gray-200">
                 <div class="mb-4">
                     <span class="tape-label font-bold text-xs">請選取文中對應的證據文字</span>
                 </div>
-                <div id="text-canvas" class="selectable-text font-serif">
-                    <!-- 文章內容由 JS 生成 -->
-                </div>
-                <!-- 底部緩衝空間，避免按鈕擋住最後一行文字 -->
+                <div id="text-canvas" class="selectable-text font-serif"></div>
                 <div class="h-24"></div>
             </div>
 
-            <!-- 文章下方中央的圓形驗證按鈕 -->
             <div id="verify-container">
                 <button id="verify-btn" onclick="checkSelection()">
                     <span class="text-xl">✔️</span>
@@ -175,7 +166,6 @@
             </div>
         </div>
 
-        <!-- 右側：任務與合成 -->
         <div class="flex-[2.5] flex flex-col gap-4">
             <div class="cardboard-panel flex-1 rounded-2xl p-5 flex flex-col shadow-inner overflow-hidden">
                 <div id="hint-container" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-lg text-amber-800 text-sm mb-3"></div>
@@ -201,27 +191,24 @@
             </div>
         </div>
 
-        <!-- 右側邊欄：證據籃 -->
         <div class="flex-[1] bg-amber-50/50 border-2 border-dashed border-amber-200 rounded-2xl p-4 flex flex-col overflow-hidden">
             <h3 class="text-amber-800 font-bold text-xs mb-3 text-center">📥 證據籃</h3>
             <div id="evidence-basket" class="flex-1 overflow-y-auto space-y-3"></div>
         </div>
     </div>
 
-    <!-- 數據收集模態視窗 -->
     <div id="name-modal" class="fixed inset-0 modal-overlay p-4">
         <div class="bg-white p-8 rounded-3xl shadow-2xl border-4 border-amber-600 max-w-sm w-full">
             <h2 class="text-2xl font-black text-amber-900 mb-6 text-center">任務完成！</h2>
             <div class="space-y-4">
-                <input type="text" id="user-class" placeholder="請輸入班別 (例如 4A)" class="w-full p-4 border-2 border-amber-100 rounded-xl font-bold focus:ring-2 focus:ring-amber-500 outline-none">
-                <input type="text" id="user-name" placeholder="請輸入姓名" class="w-full p-4 border-2 border-amber-100 rounded-xl font-bold focus:ring-2 focus:ring-amber-500 outline-none">
+                <input type="text" id="user-class" placeholder="請輸入班別 (例如 4A)" class="w-full p-4 border-2 border-amber-100 rounded-xl font-bold outline-none">
+                <input type="text" id="user-name" placeholder="請輸入姓名" class="w-full p-4 border-2 border-amber-100 rounded-xl font-bold outline-none">
                 <button id="submit-btn" onclick="submitAndFinish()" class="w-full py-5 bg-amber-600 text-white rounded-xl font-black text-xl shadow-lg transition-all hover:bg-amber-700">提交並領取證書</button>
                 <div id="upload-status" class="text-center text-xs text-stone-400 h-4"></div>
             </div>
         </div>
     </div>
 
-    <!-- 完結證書 -->
     <div id="finish-screen" class="fixed inset-0 modal-overlay p-4">
         <div class="certificate-paper text-center relative">
             <h2 class="text-3xl font-black text-amber-900 mb-6 border-b-2 border-amber-200 pb-4">榮 譽 證 書</h2>
@@ -235,20 +222,12 @@
                 <span>錯誤次數：<span id="display-fail"></span></span>
                 <span>完成日期：<span id="display-date"></span></span>
             </div>
-            <p class="text-[10px] text-stone-400 italic">「給子孫後代多留下一點大自然的資源。」</p>
-            <button onclick="location.reload()" class="mt-8 text-amber-600 text-xs underline hover:text-amber-800">重新開始</button>
+            <button onclick="location.reload()" class="mt-8 text-amber-600 text-xs underline">重新開始</button>
         </div>
     </div>
 
     <script>
-        // --- 設定區 ---
-        const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID_HERE/formResponse";
-        const ENTRY_IDS = {
-            class: "entry.123456789", 
-            name: "entry.987654321",  
-            fails: "entry.111111111", 
-            time: "entry.222222222"   
-        };
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwCZc8JvRxTjx6O7jKrIn6IssYxmxMT1EYYCl6DClMtqezbwxhu4IeUMWahuhxWzE2w2A/exec";
 
         const articleText = [
             "(1) 我在這裡寫的「值得擔憂」，不限於中國，而是全世界。",
@@ -269,8 +248,7 @@
                 ],
                 cloze: "分論點：現代商品{過度包裝}，商品包裝成本{遠高於}商品實際價值，造成{浪費}。",
                 mcOptions: { "過度包裝": ["簡單包裝", "過度包裝", "沒有包裝"], "遠高於": ["遠低於", "等同於", "遠高於"], "浪費": ["節約", "浪費", "美觀"] },
-                synthesis: "分論點一：過度包裝造成價值失衡與浪費。",
-                icon: "💰"
+                synthesis: "分論點一：過度包裝造成價值失衡與浪費。"
             },
             {
                 step: 2,
@@ -279,8 +257,7 @@
                 ],
                 cloze: "分論點：這些現象持續下去會製造大量{垃圾}，最後演變成{全球性問題}。",
                 mcOptions: { "垃圾": ["財富", "垃圾", "糧食"], "全球性問題": ["個人問題", "全球性問題", "暫時性問題"] },
-                synthesis: "分論點二：垃圾處理已演變為全球性危機。",
-                icon: "🚮"
+                synthesis: "分論點二：垃圾處理已演變為全球性危機。"
             },
             {
                 step: 3,
@@ -289,8 +266,7 @@
                 ],
                 cloze: "分論點：自然資源並非{不竭}，若人類繼續{浪費}，資源終有一天會{耗盡}。",
                 mcOptions: { "不竭": ["有限", "不竭", "廉價"], "浪費": ["珍惜", "浪費", "開發生產"], "耗盡": ["再生", "耗盡", "增加"] },
-                synthesis: "分論點三：人類必須為後代留存有限資源。",
-                icon: "🌍"
+                synthesis: "分論點三：人類必須為後代留存有限資源。"
             },
             {
                 step: 4,
@@ -300,8 +276,7 @@
                 ],
                 cloze: "中心論點：商品過度包裝的問題，{值得擔憂}。我們應{不再製造大而無當的包裝}，給子孫後代留下一點資源。",
                 mcOptions: { "值得擔憂": ["值得擔憂", "值得慶賀", "微不足道"], "不再製造大而無當的包裝": ["加強包裝", "不再製造大而無當的包裝", "推廣鐵盒"] },
-                synthesis: "中心論點：過度包裝值得擔憂，必須改弦更張。",
-                icon: "🎯"
+                synthesis: "中心論點：過度包裝值得擔憂，必須改弦更張。"
             }
         ];
 
@@ -313,20 +288,17 @@
             updateTask();
         }
 
-        // 核心驗證邏輯
         function checkSelection() {
             const selection = window.getSelection();
             const selectedText = selection.toString().trim();
             const flow = gameFlow[currentStepIdx];
             
-            // 檢查是否已完成當前證據收集
             if (collectedInStep >= flow.evidences.length) {
                 showFeedback("💡 證據已齊全，請點擊右下角開始合成", "text-amber-600");
                 return;
             }
 
             const target = flow.evidences[collectedInStep];
-
             if (!selectedText) {
                 showFeedback("⚠️ 請先在左側文中選取文字", "text-amber-600");
                 return;
@@ -369,26 +341,21 @@
             const flow = gameFlow[currentStepIdx];
             document.getElementById('progress-val').innerText = `${currentStepIdx + 1} / 4`;
             const btn = document.getElementById('synth-btn');
-            const hint = document.getElementById('hint-container');
             const verifyBtn = document.getElementById('verify-btn');
-            hint.classList.add('hidden');
-
+            
             if (collectedInStep < flow.evidences.length) {
                 document.getElementById('task-stage').innerText = `提取證據 (${collectedInStep}/${flow.evidences.length})`;
                 document.getElementById('task-desc').innerText = flow.evidences[collectedInStep].q;
                 btn.disabled = true;
-                btn.innerText = "等待收集證據";
                 btn.className = "mt-2 w-full py-4 bg-stone-200 text-stone-400 rounded-xl font-black";
                 verifyBtn.style.opacity = "1";
-                verifyBtn.style.pointerEvents = "auto";
             } else {
                 document.getElementById('task-stage').innerText = "證據備齊";
-                document.getElementById('task-desc').innerText = "證據已集齊，現在請點擊下方開始邏輯合成！";
+                document.getElementById('task-desc').innerText = "請點擊下方開始邏輯合成！";
                 btn.disabled = false;
                 btn.innerText = "✨ 開始邏輯合成";
-                btn.className = "mt-2 w-full py-4 bg-amber-600 text-white rounded-xl font-black shadow-lg hover:bg-amber-700 transition-colors";
+                btn.className = "mt-2 w-full py-4 bg-amber-600 text-white rounded-xl font-black shadow-lg";
                 btn.onclick = startCloze;
-                // 證據齊全時暫時淡化驗證按鈕
                 verifyBtn.style.opacity = "0.5";
             }
         }
@@ -428,12 +395,12 @@
             });
             if(!filled) return showFeedback("請完成所有空格", "text-amber-600");
             if(ok) { 
-                showFeedback("✓ 合成成功！核心觀點已歸檔", "text-green-600"); 
+                showFeedback("✓ 合成成功！", "text-green-600"); 
                 finalizeStep(); 
             } else { 
                 totalFail++;
                 document.getElementById('fail-counter').innerText = totalFail;
-                showFeedback("✗ 邏輯連繫有誤，請再思考", "text-red-500"); 
+                showFeedback("✗ 邏輯有誤", "text-red-500"); 
                 slots.forEach(s => s.innerText = '點擊選擇');
             }
         }
@@ -441,7 +408,7 @@
         function finalizeStep() {
             const f = gameFlow[currentStepIdx];
             const p = document.createElement('div');
-            p.className = `p-3 rounded-lg border-l-4 shadow-sm bg-white border-amber-600 text-sm font-bold animate-pulse`;
+            p.className = `p-3 rounded-lg border-l-4 shadow-sm bg-white border-amber-600 text-sm font-bold`;
             p.innerText = f.synthesis;
             document.getElementById('target-points').appendChild(p);
             currentStepIdx++; collectedInStep = 0;
@@ -458,32 +425,23 @@
             const submitBtn = document.getElementById('submit-btn');
             const statusText = document.getElementById('upload-status');
 
-            if(!uClass || !uName) {
-                alert("請完整填寫班別與姓名");
-                return;
-            }
+            if(!uClass || !uName) { alert("請填寫班別與姓名"); return; }
 
             submitBtn.disabled = true;
-            statusText.innerText = "正在同步雲端數據...";
+            statusText.innerText = "數據上傳中...";
 
             const now = new Date();
-            const dateStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`;
+            const dateStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${now.getMinutes()}`;
 
-            const formData = new FormData();
-            formData.append(ENTRY_IDS.class, uClass);
-            formData.append(ENTRY_IDS.name, uName);
-            formData.append(ENTRY_IDS.fails, totalFail);
-            formData.append(ENTRY_IDS.time, dateStr);
+            // 使用 GET 請求 (doGet) 是最穩定的 Google Script 數據收集方式
+            const queryUrl = `${WEB_APP_URL}?class=${encodeURIComponent(uClass)}&name=${encodeURIComponent(uName)}&fails=${totalFail}&time=${encodeURIComponent(dateStr)}`;
 
             try {
-                await fetch(GOOGLE_FORM_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    body: formData
-                });
+                // 使用 mode: 'no-cors' 以防跨網域問題
+                await fetch(queryUrl, { mode: 'no-cors' });
                 generateCertificate(uClass, uName, dateStr);
             } catch (err) {
-                console.error(err);
+                console.error("提交異常:", err);
                 generateCertificate(uClass, uName, dateStr);
             }
         }
@@ -492,9 +450,8 @@
             document.getElementById('display-class').innerText = uClass;
             document.getElementById('display-name').innerText = uName;
             document.getElementById('display-fail').innerText = totalFail;
-            document.getElementById('display-date').innerText = dateStr;
+            document.getElementById('display-date').innerText = dateStr.split(' ')[0];
             document.getElementById('display-title').innerText = totalFail <= 3 ? "🌿 環保包裝美學大師" : "🛡️ 拒絕虛榮包裝先鋒";
-            
             document.getElementById('name-modal').style.display = 'none';
             document.getElementById('finish-screen').style.display = 'flex';
         }
